@@ -17,26 +17,32 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
             return new ArrayList<>();
         }
 
-        if (attackUnit.getX() == targetUnit.getX() && attackUnit.getY() == targetUnit.getY()) {
+        // Используем правильные методы для получения координат
+        int attackX = attackUnit.getxCoordinate();  // getxCoordinate(), а не getX()
+        int attackY = attackUnit.getyCoordinate();  // getyCoordinate(), а не getY()
+        int targetX = targetUnit.getxCoordinate();
+        int targetY = targetUnit.getyCoordinate();
+
+        if (attackX == targetX && attackY == targetY) {
             List<Edge> path = new ArrayList<>();
-            path.add(new Edge(attackUnit.getX(), attackUnit.getY()));
+            path.add(new Edge(attackX, attackY));
             return path;
         }
 
         Set<Point> occupiedCells = new HashSet<>();
         for (Unit unit : existingUnitList) {
             if (unit.isAlive() && unit != attackUnit) {
-                occupiedCells.add(new Point(unit.getX(), unit.getY()));
+                occupiedCells.add(new Point(unit.getxCoordinate(), unit.getyCoordinate()));
             }
         }
 
-        Point targetPoint = new Point(targetUnit.getX(), targetUnit.getY());
+        Point targetPoint = new Point(targetX, targetY);
         occupiedCells.remove(targetPoint);
 
         Queue<Node> queue = new LinkedList<>();
         Map<String, Node> visited = new HashMap<>();
 
-        Point startPoint = new Point(attackUnit.getX(), attackUnit.getY());
+        Point startPoint = new Point(attackX, attackY);
         Node startNode = new Node(startPoint, null);
         queue.add(startNode);
         visited.put(startPoint.toString(), startNode);
@@ -70,8 +76,8 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
                 }
             }
         }
-        System.out.println("DEBUG: Cannot find path from (" + attackUnit.getX() + "," + attackUnit.getY() +
-                ") to (" + targetUnit.getX() + "," + targetUnit.getY() + ")");
+        System.out.println("DEBUG: Cannot find path from (" + attackX + "," + attackY +
+                ") to (" + targetX + "," + targetY + ")");
         return new ArrayList<>();
     }
 
@@ -89,7 +95,7 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
         }
 
         if (path.size() > 1) {
-            path.remove(0);
+            path.removeFirst();
         }
 
         return path;
